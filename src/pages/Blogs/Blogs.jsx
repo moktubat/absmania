@@ -108,15 +108,21 @@ const Blogs = () => {
                       type="button"
                       aria-pressed={topic === category}
                       onClick={() => selectTopic(category)}
-                      className={`flex w-full items-center gap-3 px-1 py-4 text-left transition duration-200 hover:pl-3 hover:text-brand ${
-                        topic === category ? "pl-3 font-semibold text-brand" : ""
-                      }`}
+                      className={`group flex w-full items-center gap-3 px-1 py-4 text-left transition-all duration-300 ease-out hover:pl-4 ${topic === category
+                          ? "pl-4 font-semibold text-brand"
+                          : "text-white group-hover:text-brand"
+                        }`}
                     >
                       <span
-                        className={`h-4 w-4 shrink-0 ${swatches[i % swatches.length]}`}
+                        className={`h-4 w-4 shrink-0 transition-all duration-300 ease-out group-hover:scale-125 ${topic === category
+                            ? "scale-125 ring-2 ring-brand ring-offset-2 ring-offset-black"
+                            : ""
+                          } ${swatches[i % swatches.length]}`}
                       />
-                      {category}
-                      <span className="ml-auto whitespace-nowrap">
+                      <span className="transition-colors duration-300">
+                        {category}
+                      </span>
+                      <span className="ml-auto whitespace-nowrap transition-colors duration-300">
                         {count} {count === 1 ? "article" : "articles"}
                       </span>
                     </button>

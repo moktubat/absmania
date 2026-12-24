@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import storeBg from "../../../assets/optimized/storeBg.webp";
+import storeBg from "../../../assets/storeBg.jpg";
 import PageHero from "../../../components/Shared/ui/PageHero";
 
 const StoreHeader = () => (

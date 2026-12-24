@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import workOutBg from "../../../assets/optimized/workOutBg.webp";
+import workOutBg from "../../../assets/workOutBg.webp";
 import PageHero from "../../../components/Shared/ui/PageHero";
 
 const WorkoutHeader = () => (

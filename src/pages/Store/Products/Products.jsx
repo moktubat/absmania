@@ -9,12 +9,13 @@ const Products = () => {
   const { data: products, isPending, isError, refetch } = useCollection("products");
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const categories = [...new Set(products.map((product) => product.category))];
+  const categories = ["all", ...new Set(products.map((product) => product.category))];
   const requested = searchParams.get("category");
-  const selectedCategory = categories.includes(requested) ? requested : "hot";
-  const filteredProducts = products.filter(
-    (product) => product.category === selectedCategory
-  );
+  const selectedCategory = categories.includes(requested) ? requested : "all";
+  const filteredProducts =
+    selectedCategory === "all"
+      ? products
+      : products.filter((product) => product.category === selectedCategory);
 
   return (
     <section id="products" className="page-section">

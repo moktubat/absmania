@@ -3,7 +3,7 @@ import { MdOutlineSpeakerNotesOff } from "react-icons/md";
 import { AiOutlineFieldTime } from "react-icons/ai";
 import { CgGym } from "react-icons/cg";
 import { FaMobileAlt } from "react-icons/fa";
-import aboutBg from "../../assets/optimized/aboutBg.webp";
+import aboutBg from "../../assets/aboutBg.webp";
 import PageHero from "../../components/Shared/ui/PageHero";
 import Reveal from "../../components/Shared/ui/Reveal";
 

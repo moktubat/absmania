@@ -1,4 +1,4 @@
-import contact from "../../../assets/optimized/contact.webp";
+import contact from "../../../assets/contact.jpg";
 import ContactForm from "../../Shared/ui/ContactForm";
 import Reveal from "../../Shared/ui/Reveal";
 import SectionHeading from "../../Shared/ui/SectionHeading";

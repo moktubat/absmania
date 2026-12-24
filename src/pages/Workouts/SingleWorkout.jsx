@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link, useLoaderData } from "react-router-dom";
 import { FaChevronDown, FaChevronLeft } from "react-icons/fa6";
-import gallery1 from "../../assets/optimized/gallery1.webp";
-import gallery2 from "../../assets/optimized/gallery2.webp";
-import gallery3 from "../../assets/optimized/gallery3.webp";
-import gallery4 from "../../assets/optimized/gallery4.webp";
-import gallery5 from "../../assets/optimized/gallery5.webp";
-import gallery6 from "../../assets/optimized/gallery6.webp";
+import gallery1 from "../../assets/gallery1.webp";
+import gallery2 from "../../assets/gallery2.webp";
+import gallery3 from "../../assets/gallery3.webp";
+import gallery4 from "../../assets/gallery4.jpg";
+import gallery5 from "../../assets/gallery5.webp";
+import gallery6 from "../../assets/gallery6.jpg";
 import Avatar from "../../components/Shared/ui/Avatar";
 import Reveal from "../../components/Shared/ui/Reveal";
 import SmartImage from "../../components/Shared/ui/SmartImage";
@@ -28,17 +28,15 @@ const Faq = ({ faq, id }) => {
           {faq.question}
           <FaChevronDown
             aria-hidden="true"
-            className={`shrink-0 text-brand transition-transform duration-300 ${
-              open ? "rotate-180" : ""
-            }`}
+            className={`shrink-0 text-brand transition-transform duration-300 ${open ? "rotate-180" : ""
+              }`}
           />
         </button>
       </h3>
       <div
         id={id}
-        className={`grid transition-[grid-template-rows,visibility] duration-300 ease-out ${
-          open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
-        }`}
+        className={`grid transition-[grid-template-rows,visibility] duration-300 ease-out ${open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+          }`}
       >
         <div className="overflow-hidden">
           <p className="mb-4 border-l-2 border-brand pl-4 text-neutral-200">

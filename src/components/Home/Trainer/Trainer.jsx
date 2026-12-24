@@ -3,9 +3,10 @@ import { FaFacebook, FaInstagram, FaLinkedin, FaTwitter } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { Swiper, SwiperSlide } from "swiper/react";
 import useCollection from "../../../hooks/useCollection";
-import trainersBg from "../../../assets/optimized/trainers_bg.webp";
+import trainersBg from "../../../assets/trainers_bg.webp";
 import CardSkeletons from "../../Shared/ui/CardSkeletons";
 import Modal from "../../Shared/ui/Modal";
+import ParallaxBg from "../../Shared/ui/ParallaxBg";
 import Reveal from "../../Shared/ui/Reveal";
 import SectionHeading from "../../Shared/ui/SectionHeading";
 import SmartImage from "../../Shared/ui/SmartImage";
@@ -52,12 +53,15 @@ const Trainer = () => {
   return (
     <section
       id="trainers"
-      className="bg-parallax bg-cover bg-center"
-      style={{
-        backgroundImage: `linear-gradient(0deg, rgba(2,2,2,0.5), rgba(22,22,22,0.67)), url(${trainersBg})`,
-      }}
+      className="relative overflow-hidden bg-neutral-900"
     >
-      <div className="page-section">
+      {/* Fastest parallax of the page: the background races down on scroll */}
+      <ParallaxBg
+        image={trainersBg}
+        overlay="linear-gradient(0deg, rgba(2,2,2,0.5), rgba(22,22,22,0.67))"
+        speed={0.4}
+      />
+      <div className="page-section relative">
         <Reveal>
           <SectionHeading
             label="Trainers"

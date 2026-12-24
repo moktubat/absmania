@@ -1,4 +1,5 @@
 const names = {
+  all: "All Products",
   hot: "Hot Collection",
   tshirts: "T-Shirts",
   pants: "Pants",

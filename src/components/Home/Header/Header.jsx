@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import banner from "../../../assets/optimized/banner.webp";
+import banner from "../../../assets/banner.webp";
 
 const Header = () => {
   return (

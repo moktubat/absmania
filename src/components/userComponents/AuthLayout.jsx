@@ -1,4 +1,4 @@
-import contact from "../../assets/optimized/contact.webp";
+import contact from "../../assets/contact.jpg";
 import SocialLogin from "../Shared/SocialLogin/SocialLogin";
 
 // Shared frame of the login and register pages.

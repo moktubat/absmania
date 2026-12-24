@@ -4,11 +4,11 @@ import Reveal from "../../Shared/ui/Reveal";
 import SectionHeading from "../../Shared/ui/SectionHeading";
 import { cardCarousel } from "../../Shared/ui/carousel";
 
-import bag from "../../../assets/optimized/bag.webp";
+import bag from "../../../assets/bag.webp";
 import pant from "../../../assets/pant.jpg";
 import bottle from "../../../assets/bottle.webp";
 import tshirt from "../../../assets/tshirt.jpg";
-import hoodie from "../../../assets/optimized/hoodie.webp";
+import hoodie from "../../../assets/hoodie.jpg";
 import supplement from "../../../assets/supplement.jpg";
 import equipment from "../../../assets/equipment.jpg";
 import gymcouple from "../../../assets/gymcouple.jpg";
