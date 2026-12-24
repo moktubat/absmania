@@ -47,11 +47,15 @@ const AuthProvider = ({ children }) => {
     return signOut(auth);
   };
 
-  const updateUserProfile = (name, photo) => {
-    return updateProfile(auth.currentUser, {
+  const updateUserProfile = async (name, photo) => {
+    await updateProfile(auth.currentUser, {
       displayName: name,
-      photoURL: photo,
+      // Firebase rejects an empty photo, so only send one when there is one
+      ...(photo && { photoURL: photo }),
     });
+    // Firebase changes the user in place, so hand React a new object
+    const { uid, email, displayName, photoURL } = auth.currentUser;
+    setUser({ uid, email, displayName, photoURL });
   };
 
   useEffect(() => {

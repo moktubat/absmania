@@ -1,109 +1,70 @@
 import { Swiper, SwiperSlide } from "swiper/react";
-import { FreeMode, Autoplay } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/free-mode";
-import "swiper/css/pagination";
-import { useEffect, useState } from "react";
-import { getAllWorkOuts } from "../../../api/fetch";
 import { Link } from "react-router-dom";
+import useCollection from "../../../hooks/useCollection";
+import CardSkeletons from "../../Shared/ui/CardSkeletons";
+import Reveal from "../../Shared/ui/Reveal";
+import SectionHeading from "../../Shared/ui/SectionHeading";
+import SmartImage from "../../Shared/ui/SmartImage";
+import { LoadError } from "../../Shared/ui/StatusMessage";
+import { cardCarousel } from "../../Shared/ui/carousel";
 
 const Workout = () => {
-  const [workOuts, setWorkOuts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getAllWorkOuts()
-      .then((data) => setWorkOuts(data))
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="w-1/4 mx-auto my-24">
-        <img
-          src="https://media.tenor.com/2JOBy0LSoX8AAAAi/toto-gym.gif"
-          className="w-1/3 h-1/3 mx-auto "
-          alt=""
-        />
-      </div>
-    );
-  }
+  const { data: workOuts, isPending, isError, refetch } = useCollection("workouts");
 
   return (
-    <div>
-      <div className="my-16 mx-16 overflow-hidden">
-        <div>
-          <div className="flex items-center justify-between mb-16">
-            <h1 className="text-[#FFED00] text-2xl font-semibold">
-              ///Workout Programs
-            </h1>
-            <Link
-              to="/workouts"
-              className="btn capitalize hover:bg-[#FFED00] hover:text-black hover:border-black bg-black text-white border-[#FFED00] rounded-2xl"
-            >
+    <section className="page-section">
+      <Reveal>
+        <SectionHeading
+          label="Workout Programs"
+          action={
+            <Link to="/workouts" className="btn-ghost-brand">
               View All Programs
             </Link>
-          </div>
-        </div>
-        <div>
-          <Swiper
-            slidesPerView={1}
-            spaceBetween={4}
-            loop={true}
-            autoplay={{
-              delay: 2500,
-              disableOnInteraction: false,
-            }}
-            pagination={{
-              clickable: true,
-            }}
-            breakpoints={{
-              640: {
-                slidesPerView: 2,
-                spaceBetween: 20,
-              },
-              768: {
-                slidesPerView: 3,
-                spaceBetween: 40,
-              },
-              1024: {
-                slidesPerView: 4,
-                spaceBetween: 35,
-              },
-            }}
-            modules={[FreeMode, Autoplay]}
-            className="mySwiper"
-          >
+          }
+        />
+        {isPending && <CardSkeletons className="h-[430px]" />}
+        {isError && <LoadError what="the programs" onRetry={refetch} />}
+        {workOuts.length > 0 && (
+          <Swiper {...cardCarousel}>
             {workOuts.map((workOut) => (
-              <SwiperSlide key={workOut._id} className="text-center mx-auto">
-                <div className="relative items-center justify-center overflow-hidden transition-shadow cursor-pointer group rounded-xl">
-                  <div className="">
-                    <img
-                      className="object-cover w-full h-1/2 md:w-[290px] md:h-[430px] transition-transform duration-500 group-hover:rotate-3 group-hover:scale-125"
-                      src={workOut.image}
-                      alt=""
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-gray-900 group-hover:from-black/70 group-hover:via-black/60 group-hover:to-black/70"></div>
-                  <div className="absolute inset-0 flex translate-y-[50%] md:translate-y-[55%] flex-col items-center justify-center mb-3 gap-y-8 hover:gap-0 text-center transition-all duration-300 group-hover:translate-y-0">
-                    <h1 className="text-2xl font-semibold text-white">
+              <SwiperSlide key={workOut._id} className="text-center">
+                <Link
+                  to={`/workout/${workOut._id}`}
+                  tabIndex={-1}
+                  className="media-card h-[380px] md:h-[430px]"
+                >
+                  <SmartImage
+                    className="h-full w-full object-cover"
+                    src={workOut.image}
+                    alt=""
+                  />
+                  <div className="media-card-shade" />
+                  <div className="absolute inset-x-0 bottom-0 p-5">
+                    <h3 className="text-2xl font-semibold text-white">
                       {workOut.name}
-                    </h1>
-                    <p className="pt-8 text-white text-lg">
-                      {workOut.safetyGuidelines}
-                    </p>
+                    </h3>
+                    <div className="media-card-more">
+                      <p>
+                        <span className="block pt-3 text-white">
+                          {workOut.safetyGuidelines}
+                        </span>
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <button className="btn mt-6 capitalize hover:bg-[#FFED00] hover:text-black hover:border-black bg-black text-white border-[#FFED00] rounded-2xl">
+                </Link>
+                <Link
+                  to={`/workout/${workOut._id}`}
+                  aria-label={`Start ${workOut.name} today`}
+                  className="btn-ghost-brand mt-6"
+                >
                   Start Today
-                </button>
+                </Link>
               </SwiperSlide>
             ))}
           </Swiper>
-        </div>
-      </div>
-    </div>
+        )}
+      </Reveal>
+    </section>
   );
 };
 

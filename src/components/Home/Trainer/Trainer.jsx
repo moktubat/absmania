@@ -1,114 +1,150 @@
-import { useEffect } from "react";
 import { useState } from "react";
 import { FaFacebook, FaInstagram, FaLinkedin, FaTwitter } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { FreeMode, Autoplay } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/free-mode";
-import "swiper/css/pagination";
-import trainers_bg from "./Trainer.css";
+import useCollection from "../../../hooks/useCollection";
+import trainersBg from "../../../assets/optimized/trainers_bg.webp";
+import CardSkeletons from "../../Shared/ui/CardSkeletons";
+import Modal from "../../Shared/ui/Modal";
+import Reveal from "../../Shared/ui/Reveal";
+import SectionHeading from "../../Shared/ui/SectionHeading";
+import SmartImage from "../../Shared/ui/SmartImage";
+import { LoadError } from "../../Shared/ui/StatusMessage";
+import { cardCarousel } from "../../Shared/ui/carousel";
+
+const TrainerCard = ({ trainer, onSelect }) => (
+  <button
+    type="button"
+    onClick={onSelect}
+    className="media-card h-96 w-full text-center"
+  >
+    <SmartImage className="h-full w-full object-cover" src={trainer.image} />
+    <span className="media-card-shade" />
+    <span className="absolute inset-x-0 bottom-0 block p-5">
+      <span className="block text-2xl font-bold text-white">{trainer.name}</span>
+      <span className="block text-lg text-brand">{trainer.profession}</span>
+      <span className="media-card-more">
+        <span className="block text-white">
+          <span className="block pt-2">{trainer.shortBio}</span>
+          <span className="block pt-2">
+            Number of classes: {trainer.classesCount}
+          </span>
+          <span className="mt-3 inline-block rounded-full bg-neutral-900 px-4 py-2 text-sm">
+            See More
+          </span>
+        </span>
+      </span>
+    </span>
+  </button>
+);
 
 const Trainer = () => {
-  const [trainers, setTrainers] = useState([]);
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_SERVER_URL}/trainers`)
-      .then((res) => res.json())
-      .then((data) => setTrainers(data));
-  }, []);
+  const { data: trainers, isPending, isError, refetch } = useCollection("trainers");
+  const [showAll, setShowAll] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [open, setOpen] = useState(false);
+
+  const select = (trainer) => {
+    setSelected(trainer);
+    setOpen(true);
+  };
 
   return (
-    <div className="p-3 w-screen my-auto trainers_bg">
-      <div className="mx-16 my-16">
-        <div className="flex items-center justify-between my-16">
-          <h1 className="text-[#FFED00] text-2xl font-semibold">///Trainers</h1>
-          <button className="btn capitalize hover:bg-[#FFED00] hover:text-black hover:border-black bg-black text-white border-[#FFED00] rounded-2xl">
-            View All Trainers
-          </button>
-        </div>
-
-        <Swiper
-          slidesPerView={1}
-          spaceBetween={4}
-          loop={true}
-          autoplay={{
-            delay: 2500,
-            disableOnInteraction: false,
-          }}
-          pagination={{
-            clickable: true,
-          }}
-          breakpoints={{
-            640: {
-              slidesPerView: 1,
-              spaceBetween: 20,
-            },
-            768: {
-              slidesPerView: 2,
-              spaceBetween: 40,
-            },
-            1024: {
-              slidesPerView: 4,
-              spaceBetween: 50,
-            },
-          }}
-          modules={[FreeMode, Autoplay]}
-          className="mySwiper grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-y-6"
-        >
-          {trainers.map((trainer) => (
-            <SwiperSlide
-              key={trainer._id}
-              className="grid items-center justify-center"
-            >
-              <div className="group relative cursor-pointer items-center justify-center rounded-xl overflow-hidden">
-                <div className="md:h-96 md:w-72">
-                  <img
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:rotate-3 group-hover:scale-125"
-                    src={trainer.image}
-                    alt=""
-                    loading="lazy"
+    <section
+      id="trainers"
+      className="bg-parallax bg-cover bg-center"
+      style={{
+        backgroundImage: `linear-gradient(0deg, rgba(2,2,2,0.5), rgba(22,22,22,0.67)), url(${trainersBg})`,
+      }}
+    >
+      <div className="page-section">
+        <Reveal>
+          <SectionHeading
+            label="Trainers"
+            action={
+              <button
+                type="button"
+                aria-expanded={showAll}
+                onClick={() => setShowAll(!showAll)}
+                className="btn-ghost-brand"
+              >
+                {showAll ? "Show Fewer Trainers" : "View All Trainers"}
+              </button>
+            }
+          />
+          {isPending && <CardSkeletons className="h-96" />}
+          {isError && <LoadError what="the trainers" onRetry={refetch} />}
+          {trainers.length > 0 &&
+            (showAll ? (
+              <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {trainers.map((trainer) => (
+                  <TrainerCard
+                    key={trainer._id}
+                    trainer={trainer}
+                    onSelect={() => select(trainer)}
                   />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-gray-800 group-hover:from-black/70 group-hover:via-black/60 group-hover:to-black/70"></div>
-                <div className="absolute inset-0 flex translate-x-[95%] flex-col items-center justify-center px-9 text-center transition-all duration-500 group-hover:translate-x-0">
-                  <div>
-                    <h1 className="text-3xl font-bold text-white">
-                      {trainer.name}
-                    </h1>
-                    <h4 className="font-com text-lg text-[#FFED00]">
-                      {trainer.profession}
-                    </h4>
-                    <h5 className="flex justify-center items-center gap-1 pb-3">
-                      <span>
-                        <MdEmail className="text-[#FFED00]"></MdEmail>
-                      </span>
-                      <a href={trainer.email} className="text-white">
-                        {trainer.email}
-                      </a>
-                    </h5>
-                    <p className="mb-3 text-md text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                      {trainer.shortBio}
-                    </p>
-                    <p className="text-white">
-                      Number of classes: {trainer.classesCount}
-                    </p>
-                  </div>
-                  <div className="flex gap-x-3 text-md my-3">
-                    <FaFacebook className="text-[#FFED00] text-2xl"></FaFacebook>
-                    <FaTwitter className="text-[#FFED00] text-2xl"></FaTwitter>
-                    <FaInstagram className="text-[#FFED00] text-2xl"></FaInstagram>
-                    <FaLinkedin className="text-[#FFED00] text-2xl"></FaLinkedin>
-                  </div>
-                  <button className="rounded-full bg-neutral-900 py-2 px-3.5 font-com text-sm capitalize text-white shadow shadow-black/60">
-                    See More
-                  </button>
-                </div>
+                ))}
               </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+            ) : (
+              <Swiper {...cardCarousel}>
+                {trainers.map((trainer) => (
+                  <SwiperSlide key={trainer._id}>
+                    <TrainerCard
+                      trainer={trainer}
+                      onSelect={() => select(trainer)}
+                    />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            ))}
+        </Reveal>
       </div>
-    </div>
+
+      <Modal open={open} onClose={() => setOpen(false)} title={selected?.name}>
+        {selected && (
+          <div className="grid gap-6 sm:grid-cols-[200px_1fr]">
+            <SmartImage
+              className="h-64 w-full rounded-xl object-cover object-top sm:h-full sm:max-h-80"
+              src={selected.image}
+              alt={selected.name}
+            />
+            <div className="space-y-4">
+              <p className="text-lg text-brand">{selected.profession}</p>
+              <p className="text-neutral-200">{selected.longBio}</p>
+              <dl className="space-y-1 text-neutral-200">
+                <div>
+                  <dt className="inline text-brand">Experience: </dt>
+                  <dd className="inline">{selected.experience}</dd>
+                </div>
+                <div>
+                  <dt className="inline text-brand">Specializations: </dt>
+                  <dd className="inline">{selected.specializations}</dd>
+                </div>
+                <div>
+                  <dt className="inline text-brand">Certifications: </dt>
+                  <dd className="inline">
+                    {selected.qualificationsAndCertifications}
+                  </dd>
+                </div>
+              </dl>
+              <a
+                href={`mailto:${selected.email}`}
+                className="link-brand inline-flex items-center gap-2 break-all"
+              >
+                <MdEmail className="shrink-0 text-brand" aria-hidden="true" />
+                {selected.email}
+              </a>
+              <div className="flex gap-3 text-2xl text-brand" aria-hidden="true">
+                <FaFacebook />
+                <FaTwitter />
+                <FaInstagram />
+                <FaLinkedin />
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </section>
   );
 };
 

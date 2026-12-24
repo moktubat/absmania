@@ -1,63 +1,61 @@
-import moment from "moment/moment";
-import { useEffect, useState } from "react";
+import moment from "moment";
 import { Link } from "react-router-dom";
+import useCollection from "../../../hooks/useCollection";
+import CardSkeletons from "../../Shared/ui/CardSkeletons";
+import Reveal from "../../Shared/ui/Reveal";
+import SectionHeading from "../../Shared/ui/SectionHeading";
+import SmartImage from "../../Shared/ui/SmartImage";
+import { LoadError } from "../../Shared/ui/StatusMessage";
 
 const Blog = () => {
-  const [blogs, setBlogs] = useState([]);
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_SERVER_URL}/blogs`)
-      .then((res) => res.json())
-      .then((data) => setBlogs(data.slice(0, 4)));
-  }, []);
+  const { data: blogs, isPending, isError, refetch } = useCollection("blogs");
+
   return (
-    <div>
-      <div className="mx-16 my-16">
-        <div className="flex items-center justify-between my-16">
-          <h1 className="text-[#FFED00] text-2xl font-semibold">///Blogs</h1>
-          <button className="btn capitalize hover:bg-[#FFED00] hover:text-black hover:border-black bg-black text-white border-[#FFED00] rounded-2xl">
+    <section className="page-section">
+      <SectionHeading
+        label="Blogs"
+        action={
+          <Link to="/blogs" className="btn-ghost-brand">
             View All Blogs
-          </button>
-        </div>
-        <div>
-          <div className="flex justify-center items-center">
-            <div className="md:grid md:grid-cols-2 lg:grid-cols-4 gap-3 space-y-4 md:space-y-0">
-              {blogs.slice(0, 5).map((blog) => (
-                <div
-                  key={blog._id}
-                  className="px-2 pt-2 rounded-xl shadow-lg transform hover:scale-105 transition duration-500"
+          </Link>
+        }
+      />
+      {isPending && <CardSkeletons className="h-[440px]" />}
+      {isError && <LoadError what="the blogs" onRetry={refetch} />}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {blogs.slice(0, 4).map((blog, i) => (
+          <Reveal key={blog._id} delay={i * 80} className="h-full">
+            <article className="hover-lift group flex h-full flex-col rounded-xl border border-white/10 bg-neutral-900/70 p-3">
+              <div className="relative overflow-hidden rounded-lg">
+                <SmartImage
+                  className="h-[190px] w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                  src={blog.imageUrl}
+                />
+                <p className="absolute right-0 top-0 rounded-bl-lg bg-brand px-3 py-1 text-sm font-semibold text-black">
+                  {moment(blog.blogTime).format("Do MMM, YYYY")}
+                </p>
+              </div>
+              <div className="flex flex-1 flex-col px-1 pt-4">
+                <h3 className="text-xl font-bold text-white">{blog.blogTitle}</h3>
+                <p className="mt-3 line-clamp-3 text-neutral-200">
+                  {blog.description}
+                </p>
+                <p className="mb-5 mt-3 text-white">
+                  <span className="text-brand">Category:</span> {blog.category}
+                </p>
+                <Link
+                  to={`/blog/${blog._id}`}
+                  aria-label={`Read full blog: ${blog.blogTitle}`}
+                  className="btn-brand mt-auto w-full"
                 >
-                  <div className="relative">
-                    <img
-                      className="w-full md:h-[190px] rounded-xl object-cover object-center"
-                      src={blog?.imageUrl}
-                      alt="Colors"
-                      loading="lazy"
-                    />
-                    <p className="absolute top-0 right-0 bg-[#FFED00] text-black font-semibold py-1 px-3 rounded-tr-lg rounded-bl-lg">
-                      {moment(blog?.blogTime).format("Do MMM, YYYY")}
-                    </p>
-                  </div>
-                  <h1 className="mt-4 text-white text-2xl font-bold cursor-pointer">
-                    {blog.blogTitle}
-                  </h1>
-                  <div className="my-4 text-white">
-                    {blog.description.slice(0, 100)}
-                    ...
-                    <div className="my-4 flex space-x-1 items-center">
-                      <span className="text-[#FFED00]">Category:</span>
-                      <p>{blog.category}</p>
-                    </div>
-                    <Link to={`/blog/${blog._id}`} className="w-full btn bg-[#FFED00] text-black border-black hover:bg-black hover:text-[#FFED00] hover:border-[#FFED00]">
-                      Read full blog
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+                  Read full blog
+                </Link>
+              </div>
+            </article>
+          </Reveal>
+        ))}
       </div>
-    </div>
+    </section>
   );
 };
 

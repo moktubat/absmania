@@ -1,116 +1,45 @@
-import gallery1 from '../../../assets/gallery1.jpg'
-import gallery2 from '../../../assets/gallery2.jpg'
-import gallery3 from '../../../assets/gallery3.jpg'
-import gallery4 from '../../../assets/gallery4.jpg'
-import gallery5 from '../../../assets/gallery5.jpg'
-import gallery6 from '../../../assets/gallery6.jpg'
-import gallery7 from '../../../assets/gallery7.jpg'
-import gallery8 from '../../../assets/gallery8.jpg'
+import gallery1 from "../../../assets/optimized/gallery1.webp";
+import gallery2 from "../../../assets/optimized/gallery2.webp";
+import gallery3 from "../../../assets/optimized/gallery3.webp";
+import gallery4 from "../../../assets/optimized/gallery4.webp";
+import gallery5 from "../../../assets/optimized/gallery5.webp";
+import gallery6 from "../../../assets/optimized/gallery6.webp";
+import gallery7 from "../../../assets/optimized/gallery7.webp";
+import gallery8 from "../../../assets/optimized/gallery8.webp";
+import Reveal from "../../Shared/ui/Reveal";
+import SectionHeading from "../../Shared/ui/SectionHeading";
+
+const photos = [
+  { src: gallery1, span: "md:col-span-4", alt: "Woman lifting a light dumbbell in class" },
+  { src: gallery2, span: "md:col-span-2", alt: "Athlete training on the gym floor" },
+  { src: gallery3, span: "md:col-span-4", alt: "Battle rope training" },
+  { src: gallery4, span: "md:col-span-2", alt: "Woman jumping in sportswear" },
+  { src: gallery5, span: "md:col-span-2", alt: "Man resting between sets" },
+  { src: gallery6, span: "md:col-span-4", alt: "Woman beside a loaded squat rack" },
+  { src: gallery7, span: "md:col-span-2", alt: "Pull-ups seen from behind" },
+  { src: gallery8, span: "md:col-span-4", alt: "Man curling a dumbbell" },
+];
 
 const Gallery = () => {
   return (
-    <div>
-      <div className="mx-16 my-16">
-        <div className="">
-          <h1 className="text-[#FFED00] text-2xl font-semibold">///Gallery</h1>
-        </div>
-        <div className="mx-auto max-w-screen-2xl px-4 md:px-8 my-16">
-          <div className="grid grid-cols-2 md:grid-cols-12 grid-rows-1 gap-8">
-            <div className="md:col-span-4">
-              <div className="group relative flex h-48 items-end overflow-hidden rounded-lg md:rounded-[48px] bg-gray-100 shadow-lg md:h-80">
-                <img
-                  src={gallery1}
-                  loading="lazy"
-                  alt="Photo by Magicle"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-200 group-hover:scale-110"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-200 via-transparent to-transparent opacity-50"></div>
-              </div>
+    <section className="page-section">
+      <SectionHeading label="Gallery" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-12 lg:gap-8">
+        {photos.map((photo, i) => (
+          <Reveal key={photo.src} className={photo.span} delay={(i % 4) * 80}>
+            <div className="group relative h-48 overflow-hidden rounded-2xl bg-neutral-900 md:h-72 md:rounded-[32px] lg:h-80 lg:rounded-[48px]">
+              <img
+                src={photo.src}
+                loading="lazy"
+                alt={photo.alt}
+                className="h-full w-full object-cover object-center transition duration-500 ease-out group-hover:scale-110"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent transition-opacity duration-500 group-hover:opacity-0" />
             </div>
-            <div className="md:col-span-2">
-              <div className="group relative flex h-48 items-end overflow-hidden rounded-lg md:rounded-[48px] bg-gray-100 shadow-lg md:h-80">
-                <img
-                  src={gallery2}
-                  loading="lazy"
-                  alt="Photo by Minh Pham"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-200 group-hover:scale-110"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-200 via-transparent to-transparent opacity-50"></div>
-              </div>
-            </div>
-            <div className="md:col-span-4">
-              <div className="group relative flex h-48 items-end overflow-hidden rounded-lg md:rounded-[48px] bg-gray-100 shadow-lg md:h-80">
-                <img
-                  src={gallery3}
-                  loading="lazy"
-                  alt="Photo by Martin Sanchez"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-200 group-hover:scale-110"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-200 via-transparent to-transparent opacity-50"></div>
-              </div>
-            </div>
-            <div className="md:col-span-2">
-              <div className="group relative flex h-48 items-end overflow-hidden rounded-lg md:rounded-[48px] bg-gray-100 shadow-lg md:h-80">
-                <img
-                  src={gallery4}
-                  loading="lazy"
-                  alt="Photo by Lorenzo Herrera"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-200 group-hover:scale-110"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-200 via-transparent to-transparent opacity-50"></div>
-              </div>
-            </div>
-            
-
-
-            <div className="md:col-span-2">
-              <div className="group relative flex h-48 items-end overflow-hidden rounded-lg md:rounded-[48px] bg-gray-100 shadow-lg md:h-80">
-                <img
-                  src={gallery5}
-                  loading="lazy"
-                  alt="Photo by Minh Pham"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-200 group-hover:scale-110"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-200 via-transparent to-transparent opacity-50"></div>
-              </div>
-            </div>
-            <div className="md:col-span-4">
-              <div className="group relative flex h-48 items-end overflow-hidden rounded-lg md:rounded-[48px] bg-gray-100 shadow-lg md:h-80">
-                <img
-                  src={gallery6}
-                  loading="lazy"
-                  alt="Photo by Martin Sanchez"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-200 group-hover:scale-110"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-200 via-transparent to-transparent opacity-50"></div>
-              </div>
-            </div>
-            <div className="md:col-span-2">
-              <div className="group relative flex h-48 items-end overflow-hidden rounded-lg md:rounded-[48px] bg-gray-100 shadow-lg md:h-80">
-                <img
-                  src={gallery7}
-                  loading="lazy"
-                  alt="Photo by Lorenzo Herrera"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-200 group-hover:scale-110"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-200 via-transparent to-transparent opacity-50"></div>
-              </div>
-            </div>
-            <div className="md:col-span-4">
-              <div className="group relative flex h-48 items-end overflow-hidden rounded-lg md:rounded-[48px] bg-gray-100 shadow-lg md:h-80">
-                <img
-                  src={gallery8}
-                  loading="lazy"
-                  alt="Photo by Magicle"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-200 group-hover:scale-110"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gray-200 via-transparent to-transparent opacity-50"></div>
-              </div>
-            </div>
-          </div>
-        </div>
+          </Reveal>
+        ))}
       </div>
-    </div>
+    </section>
   );
 };
 

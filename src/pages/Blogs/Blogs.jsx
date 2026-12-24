@@ -1,187 +1,150 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import moment from "moment";
 import { Link } from "react-router-dom";
-import { getAllBlogs } from "../../api/fetch";
+import useCollection from "../../hooks/useCollection";
+import Avatar from "../../components/Shared/ui/Avatar";
+import Loader from "../../components/Shared/ui/Loader";
+import NewsletterForm from "../../components/Shared/ui/NewsletterForm";
+import Pagination from "../../components/Shared/ui/Pagination";
+import SmartImage from "../../components/Shared/ui/SmartImage";
+import { LoadError } from "../../components/Shared/ui/StatusMessage";
+
+const blogsPerPage = 3;
+const swatches = [
+  "bg-green-300",
+  "bg-indigo-300",
+  "bg-yellow-300",
+  "bg-blue-300",
+  "bg-pink-300",
+  "bg-orange-300",
+];
 
 const Blogs = () => {
-  const [blogs, setBlogs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [currentBlog, setCurrentBlog] = useState(1);
+  const { data: blogs, isPending, isError, refetch } = useCollection("blogs");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [topic, setTopic] = useState(null);
 
-  useEffect(() => {
-    getAllBlogs().
-    then((data) => setBlogs(data))
-    .finally(() => setLoading(false));
-    
-  }, []);
+  const counts = blogs.reduce(
+    (all, { category }) => ({ ...all, [category]: (all[category] || 0) + 1 }),
+    {}
+  );
+  const topics = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const matching = topic
+    ? blogs.filter((blog) => blog.category === topic)
+    : blogs;
+  const currentBlogs = matching.slice(
+    (currentPage - 1) * blogsPerPage,
+    currentPage * blogsPerPage
+  );
 
-  const blogsPerPage = 3;
-  const indexOfLastBlog = currentBlog * blogsPerPage;
-  const indexOfFirstBlog = indexOfLastBlog - blogsPerPage;
-  const currentBlogs = blogs.slice(indexOfFirstBlog, indexOfLastBlog);
-  const totalPages = Math.ceil(blogs.length / blogsPerPage);
-
-  const renderPageNumbers = () => {
-    const pageNumbers = [];
-    for (let i = 1; i <= totalPages; i++) {
-      pageNumbers.push(
-        <button
-          key={i}
-          onClick={() => setCurrentBlog(i)}
-          className={`px-3 py-1 rounded-md ${
-            currentBlog === i
-              ? "bg-[#FFED00] text-black"
-              : "bg-black text-[#FFED00] border hover:border-[#FFED00]"
-          }`}
-        >
-          {i}
-        </button>
-      );
-    }
-    return pageNumbers;
+  const selectTopic = (category) => {
+    setTopic(topic === category ? null : category);
+    setCurrentPage(1);
   };
 
-  if (loading) {
-    return <div className="w-1/4 mx-auto my-24">
-      <img src="https://media.tenor.com/2JOBy0LSoX8AAAAi/toto-gym.gif" className="w-1/3 h-1/3 mx-auto " alt="" />
-    </div>; 
-  }
-
-
   return (
-    <div>
-      <div className="m-16">
-        <div className="block lg:flex lg:space-x-2 px-2 lg:p-0 my-8">
-          {/* <!-- post cards --> */}
-          <div className="w-full lg:w-2/3">
-            {currentBlogs.map((blog) => (
-              <Link
-                key={blog._id}
-                to={`/blog/${blog._id}`}
-                className="rounded-lg w-full lg:flex mb-5 border border-[#FFED00]"
-              >
-                <div
-                  className="h-52 lg:w-56 flex-none bg-cover text-center overflow-hidden opacity-75 rounded-l-lg"
-                  style={{
-                    backgroundImage: `url(${blog.imageUrl})`,
-                    backgroundPosition: "center",
-                    backgroundSize: "cover",
-                    backgroundRepeat: "no-repeat",
-                  }}
-                  title="deit is very important"
-                ></div>
-                <div className="bg-black pt-2 hover:bg-[#FFED00] text-white hover:text-black transition duration-500 rounded-r-lg px-4 flex flex-col justify-between leading-normal">
-                  <div>
-                    <h1 className="mt-3 md:mt-0 font-bold text-2xl mb-2">
-                      {blog.blogTitle}
-                    </h1>
-                    <p className="text-base">
-                      {blog.description.slice(0, 300)}...
-                    </p>
-                  </div>
-                  <div className="flex mb-3">
-                    <img
-                      src={blog.authorImg}
-                      className="h-10 w-10 rounded-full mr-2 object-cover"
+    <div className="page-section">
+      <h1 className="section-label mb-8">{topic || "Blogs"}</h1>
+      {isPending && <Loader />}
+      {isError && <LoadError what="the blogs" onRetry={refetch} />}
+      <div className="grid gap-12 lg:grid-cols-[2fr_1fr]">
+        {blogs.length > 0 && (
+          <div>
+            <div key={`${topic}-${currentPage}`} className="page-enter space-y-5">
+              {currentBlogs.map((blog) => (
+                <Link
+                  key={blog._id}
+                  to={`/blog/${blog._id}`}
+                  className="hover-lift group flex flex-col overflow-hidden rounded-xl border border-brand/70 bg-black text-white hover:bg-brand hover:text-black sm:flex-row"
+                >
+                  <div className="h-52 shrink-0 overflow-hidden sm:h-auto sm:w-56">
+                    <SmartImage
+                      src={blog.imageUrl}
+                      className="h-full w-full object-cover opacity-80 transition duration-500 ease-out group-hover:scale-105 group-hover:opacity-100"
                     />
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                     <div>
-                      <p className="font-semibold text-sm capitalize">
-                        {blog.authorName}
-                      </p>
-                      <p className="text-xs">
-                        {" "}
-                        {moment(blog.blogTime).format(
-                          "Do MMM, YYYY- hh:m a"
-                        )}{" "}
-                      </p>
+                      <h2 className="mb-2 text-2xl font-bold">{blog.blogTitle}</h2>
+                      <p className="line-clamp-4">{blog.description}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Avatar src={blog.authorImg} name={blog.authorName} />
+                      <div>
+                        <p className="text-sm font-semibold capitalize">
+                          {blog.authorName}
+                        </p>
+                        <p className="text-xs">
+                          {moment(blog.blogTime).format("Do MMM, YYYY - hh:mm a")}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Link>
-            ))}
-            <div className="flex justify-center pb-8 items-center space-x-2">
-              <button
-                onClick={() => setCurrentBlog(currentBlog - 1)}
-                disabled={currentBlog === 1}
-                className="px-3 py-1 rounded-md bg-white hover:bg-[#FFED00]"
-              >
-                Previous
-              </button>
-              {renderPageNumbers()}
-              <button
-                onClick={() => setCurrentBlog(currentBlog + 1)}
-                disabled={currentBlog === totalPages}
-                className="px-3 py-1 rounded-md bg-white hover:bg-[#FFED00]"
-              >
-                Next
-              </button>
+                </Link>
+              ))}
             </div>
+            <Pagination
+              label="Blog pages"
+              page={currentPage}
+              totalPages={Math.ceil(matching.length / blogsPerPage)}
+              onChange={(page) => {
+                setCurrentPage(page);
+                window.scrollTo(0, 0);
+              }}
+            />
           </div>
+        )}
 
-          {/* <!-- right sidebar --> */}
-          <div className="w-full lg:w-1/3 px-3">
-            {/* <!-- topics --> */}
-            <div className="mb-4 text-white">
-              <h5 className="font-bold text-lg uppercase text-[#FFED00] px-1 mb-2">
-                {" "}
-                Popular Topics{" "}
-              </h5>
-              <ul>
-                <li className="px-1 py-4 border-b border-t border-white hover:border-gray-200 transition duration-300">
-                  <a href="#" className="flex items-center cursor-pointer">
-                    <span className="inline-block h-4 w-4 bg-green-300 mr-3"></span>
-                    Nutrition
-                    <span className="ml-auto">23 articles</span>
-                    <i className="bx bx-right-arrow-alt ml-1"></i>
-                  </a>
-                </li>
-                <li className="px-1 py-4 border-b border-t border-white hover:border-gray-200 transition duration-300">
-                  <a href="#" className="flex items-center cursor-pointer">
-                    <span className="inline-block h-4 w-4 bg-indigo-300 mr-3"></span>
-                    Food & Diet
-                    <span className="ml-auto">18 articles</span>
-                    <i className="bx bx-right-arrow-alt ml-1"></i>
-                  </a>
-                </li>
-                <li className="px-1 py-4 border-b border-t border-white hover:border-gray-200 transition duration-300">
-                  <a href="#" className="flex items-center cursor-pointer">
-                    <span className="inline-block h-4 w-4 bg-yellow-300 mr-3"></span>
-                    Workouts
-                    <span className="ml-auto">34 articles</span>
-                    <i className="bx bx-right-arrow-alt ml-1"></i>
-                  </a>
-                </li>
-                <li className="px-1 py-4 border-b border-t border-white hover:border-gray-200 transition duration-300">
-                  <a href="#" className="flex items-center cursor-pointer">
-                    <span className="inline-block h-4 w-4 bg-blue-300 mr-3"></span>
-                    Immunity
-                    <span className="ml-auto">9 articles</span>
-                    <i className="bx bx-right-arrow-alt ml-1"></i>
-                  </a>
-                </li>
+        <aside className="space-y-10 text-white">
+          {topics.length > 0 && (
+            <div>
+              <h2 className="mb-3 text-lg font-bold uppercase text-brand">
+                Popular Topics
+              </h2>
+              <ul className="divide-y divide-white/20 border-y border-white/20">
+                {topics.map(([category, count], i) => (
+                  <li key={category}>
+                    <button
+                      type="button"
+                      aria-pressed={topic === category}
+                      onClick={() => selectTopic(category)}
+                      className={`flex w-full items-center gap-3 px-1 py-4 text-left transition duration-200 hover:pl-3 hover:text-brand ${
+                        topic === category ? "pl-3 font-semibold text-brand" : ""
+                      }`}
+                    >
+                      <span
+                        className={`h-4 w-4 shrink-0 ${swatches[i % swatches.length]}`}
+                      />
+                      {category}
+                      <span className="ml-auto whitespace-nowrap">
+                        {count} {count === 1 ? "article" : "articles"}
+                      </span>
+                    </button>
+                  </li>
+                ))}
               </ul>
+              {topic && (
+                <button
+                  type="button"
+                  onClick={() => selectTopic(topic)}
+                  className="link-brand mt-4"
+                >
+                  Show all topics
+                </button>
+              )}
             </div>
-
-            {/* <!-- subscribe --> */}
-            <div className="p-1 mt-4 mb-4 text-white">
-              <h5 className="font-bold text-lg uppercase text-[#FFED00] mb-2">
-                {" "}
-                Subscribe{" "}
-              </h5>
-              <p>
-                Subscribe to our newsletter. We deliver the best health related
-                articles to your inbox
-              </p>
-              <input
-                placeholder="Your email address"
-                className="text-white bg-black rounded-t hover:outline-none focus:outline-none p-2 w-full mt-4 border border-[#FFED00]"
-              />
-              <button className="px-4 py-2 bg-[#FFED00] text-black rounded-b w-full font-bold capitalize tracking-wide">
-                Subscribe
-              </button>
-            </div>
+          )}
+          <div>
+            <h2 className="mb-2 text-lg font-bold uppercase text-brand">
+              Subscribe
+            </h2>
+            <p className="mb-4">
+              Subscribe to our newsletter. We deliver the best health related
+              articles to your inbox
+            </p>
+            <NewsletterForm stacked />
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

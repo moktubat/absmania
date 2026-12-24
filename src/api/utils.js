@@ -1,4 +1,4 @@
-// upload image in IMGBB
+// upload image in IMGBB, resolves to the public image url
 export const imageUpload = async (image) => {
   const formData = new FormData();
   formData.append("image", image);
@@ -9,6 +9,9 @@ export const imageUpload = async (image) => {
     method: "POST",
     body: formData,
   });
-  const data = await response.json();
-  return data;
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data?.data?.display_url) {
+    throw new Error("The photo could not be uploaded. Please try another one.");
+  }
+  return data.data.display_url;
 };

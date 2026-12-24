@@ -1,121 +1,122 @@
 import { useContext, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import Swal from "sweetalert2";
 import { AuthContext } from "../../../../provider/AuthProvider";
 import { addToCart } from "../../../../api/fetch";
-import Swal from "sweetalert2";
+import useCart from "../../../../hooks/useCart";
+import Pagination from "../../../../components/Shared/ui/Pagination";
+import SmartImage from "../../../../components/Shared/ui/SmartImage";
+import { categoryName } from "../../categories";
 
-const ProductList = ({ products }) => {
+const productsPerPage = 6;
+
+const ProductList = ({ products, category }) => {
   const { user } = useContext(AuthContext);
+  const [, , refetchCart] = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-
   const [currentPage, setCurrentPage] = useState(1);
-  const productsPerPage = 3;
+  const [addingId, setAddingId] = useState(null);
 
-  const indexOfLastProduct = currentPage * productsPerPage;
-  const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
   const currentProducts = products.slice(
-    indexOfFirstProduct,
-    indexOfLastProduct
+    (currentPage - 1) * productsPerPage,
+    currentPage * productsPerPage
   );
 
-  const totalPages = Math.ceil(products.length / productsPerPage);
-
-  const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
-  };
-
-  const handleAddToCart = (user, product) => {
-    console.log(product);
-    if (user && user.email) {
-      addToCart(user, product)
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.insertedId) {
-            Swal.fire({
-              position: "center",
-              icon: "success",
-              title: "Product added to cart",
-              showConfirmButton: false,
-            });
-          }
-        });
-    } else {
-      Swal.fire({
-        position: "center",
-        icon: "error",
+  const handleAddToCart = async (product) => {
+    if (!user?.email) {
+      const result = await Swal.fire({
+        icon: "info",
+        iconColor: "#FFED00",
         title: "Please login first",
+        text: "Your cart is saved to your account.",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Login Now!",
-      }).then((result) => {
-        if (result.isConfirmed) {
-          navigate("/login", {
-            state: { from: location },
-          });
-        }
+        background: "#0a0a0a",
+        color: "#fff",
+        confirmButtonColor: "#FFED00",
+        cancelButtonColor: "#404040",
+        confirmButtonText: '<span style="color:#000">Login Now!</span>',
+        cancelButtonText: "Keep browsing",
       });
+      if (result.isConfirmed) navigate("/login", { state: { from: location } });
+      return;
+    }
+
+    setAddingId(product._id);
+    try {
+      await addToCart(product._id);
+      toast.success(`${product.name} added to cart`);
+      refetchCart();
+    } catch (error) {
+      toast.error(
+        error.status === 409
+          ? `${product.name} is out of stock`
+          : "The product wasn't added. Please try again."
+      );
+    } finally {
+      setAddingId(null);
     }
   };
 
   return (
-    <div className="py-4 w-full">
-      <h2 className="text-right text-[#FFED00] text-2xl font-semibold mb-6">
-        Products
+    <div className="min-w-0 flex-1">
+      <h2 className="mb-4 text-2xl font-semibold text-brand lg:mb-6">
+        {categoryName(category)}
       </h2>
-      <ul className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {currentProducts.map((product, index) => (
-          <li key={index} className="w-full">
-            <div className="w-[350px] h-[500px] bg-white rounded-lg max-w-sm border">
-              <div>
-                <img
-                  loading="lazy"
-                  className="w-[350px] h-[320px] object-cover rounded-t-lg p-1"
-                  src={product.image}
-                  alt="product image"
-                />
-              </div>
-              <div className="px-2 pb-5">
-                <h3 className="text-gray-900 font-semibold text-lg tracking-tight dark:text-white">
-                  {product.name}
-                </h3>
-                <h3 className="text-gray-900 tracking-tight py-2 dark:text-white">
-                  {product.description}
-                </h3>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-3xl font-bold text-gray-900 dark:text-white">
-                    ${product.price}
-                  </span>
-                  <Link
-                    onClick={() => handleAddToCart(product)}
-                    className="text-[#FFED00] bg-black hover:bg-transparent border hover:text-black hover:border-black font-medium rounded-lg px-5 py-2.5 text-center"
-                  >
-                    Add to cart
-                  </Link>
-                </div>
+      <ul
+        key={currentPage}
+        className="page-enter grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+      >
+        {currentProducts.map((product) => (
+          <li
+            key={product._id}
+            className="hover-lift group flex flex-col overflow-hidden rounded-xl bg-white text-neutral-900"
+          >
+            <div className="h-72 overflow-hidden">
+              <SmartImage
+                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                src={product.image}
+              />
+            </div>
+            <div className="flex flex-1 flex-col p-4">
+              <h3 className="text-lg font-semibold tracking-tight">
+                {product.name}
+              </h3>
+              <p className="pb-4 pt-1.5 text-neutral-700">{product.description}</p>
+              <div className="mt-auto flex items-center justify-between gap-3">
+                <span className="text-3xl font-bold">${product.price}</span>
+                <button
+                  type="button"
+                  disabled={!product.available || addingId === product._id}
+                  aria-label={
+                    product.available
+                      ? `Add ${product.name} to cart`
+                      : `${product.name} is out of stock`
+                  }
+                  onClick={() => handleAddToCart(product)}
+                  className="min-h-[2.75rem] rounded-lg border border-black bg-black px-5 font-medium text-brand transition duration-200 hover:bg-brand hover:text-black focus-visible:outline-black active:scale-95 disabled:border-neutral-300 disabled:bg-neutral-200 disabled:text-neutral-600"
+                >
+                  {!product.available
+                    ? "Out of stock"
+                    : addingId === product._id
+                    ? "Adding..."
+                    : "Add to cart"}
+                </button>
               </div>
             </div>
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex justify-center">
-        {/* Pagination buttons */}
-        {Array.from({ length: totalPages }).map((_, index) => (
-          <button
-            key={index}
-            className={`mx-2 px-3 py-1 rounded ${
-              currentPage === index + 1
-                ? "bg-[#FFED00] text-black text-lg"
-                : "bg-white text-black hover:bg-[#FFED00]"
-            }`}
-            onClick={() => handlePageChange(index + 1)}
-          >
-            {index + 1}
-          </button>
-        ))}
-      </div>
+      <Pagination
+        label="Product pages"
+        page={currentPage}
+        totalPages={Math.ceil(products.length / productsPerPage)}
+        onChange={(page) => {
+          setCurrentPage(page);
+          document.getElementById("products")?.scrollIntoView();
+        }}
+      />
     </div>
   );
 };

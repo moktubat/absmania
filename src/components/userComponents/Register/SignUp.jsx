@@ -1,263 +1,119 @@
-import { FaEye, FaEyeSlash } from "react-icons/fa6";
-import contact from "../../../assets/contact.jpg";
 import { useForm } from "react-hook-form";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { AuthContext } from "../../../provider/AuthProvider";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import SocialLogin from "../../Shared/SocialLogin/SocialLogin";
 import { imageUpload } from "../../../api/utils";
 import { saveUser } from "../../../api/auth";
-import toast from "react-hot-toast";
+import { authMessage } from "../../../api/authMessage";
+import { Field, PasswordField } from "../../Shared/ui/Field";
+import AuthLayout from "../AuthLayout";
 
 const Register = () => {
-  const { createUser, updateUserProfile, loading, setLoading, setUser, user } =
-    useContext(AuthContext);
-
+  const { createUser, updateUserProfile, setLoading } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
+  const from = location.state?.from || "/";
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const {
     register,
     handleSubmit,
-    reset,
-    formState: { errors },
+    getValues,
+    formState: { errors, isSubmitting },
   } = useForm();
 
-  const onSubmit = (data) => {
-    console.log(data);
-    setLoading(true);
-    navigate(from, { replace: true });
-    // photo upload
-    const image = data.photo[0];
-    imageUpload(image).then((imageData) => {
-      const imageUrl = imageData?.data?.display_url;
-      createUser(data.email, data.password)
-        .then(() => {
-          updateUserProfile(data.name, imageUrl)
-            .then(() => {
-              setUser({
-                ...user,
-                displayName: data.name,
-                photoURL: imageUrl,
-              });
-              const userInfo = {
-                name: data.name,
-                email: data.email,
-                image: imageUrl,
-              };
-              saveUser(userInfo).then((data) => {
-                if (data.insertedId) {
-                  setLoading(false);
-                  toast.success(`account created successfully`);
-                  reset();
-                }
-              });
-            })
-            .catch((error) => {
-              console.log(error.message);
-              toast.error(error.message);
-              setLoading(false);
-            });
-        })
-        .catch((error) => {
-          console.log(error.message);
-          toast.error(error.message);
-          setLoading(false);
-        });
-    });
-  };
-
-  const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
-  };
-
-  const toggleConfirmPasswordVisibility = () => {
-    setShowConfirmPassword(!showConfirmPassword);
+  const onSubmit = async (data) => {
+    try {
+      await createUser(data.email, data.password);
+      // The account exists from here on, so a failing photo upload must not
+      // look like a failed sign-up. A photo can be added later in the profile.
+      const image = await imageUpload(data.photo[0]).catch((error) => {
+        console.error("Photo upload failed:", error);
+        return null;
+      });
+      await updateUserProfile(data.name, image);
+      await saveUser({ name: data.name, image }).catch((error) =>
+        console.error("Could not save user:", error)
+      );
+      toast.success(
+        image
+          ? "Account created successfully"
+          : "Account created, but your photo couldn't be uploaded. You can add one in your profile."
+      );
+      navigate(from, { replace: true });
+    } catch (error) {
+      toast.error(authMessage(error));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="mx-16 my-16">
-      <div className="mx-auto max-w-screen-2xl my-5">
-        <h2 className="text-3xl text-white font-bold">
-          Track Your Progress & More!
-        </h2>
-        <p className="my-2 text-white text-base">
-          Start your fitness journey today.
+    <AuthLayout title="Track Your Progress & More!" from={from}>
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
+        <Field
+          label="Name"
+          autoComplete="name"
+          placeholder="Enter Your Name"
+          error={errors.name?.message}
+          {...register("name", { required: "Enter your name" })}
+        />
+        <Field
+          label="Profile photo"
+          type="file"
+          accept="image/*"
+          error={errors.photo?.message}
+          {...register("photo", { required: "Choose a profile photo" })}
+        />
+        <Field
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="Enter Your Email"
+          error={errors.email?.message}
+          {...register("email", { required: "Enter your email" })}
+        />
+        <PasswordField
+          label="Password"
+          autoComplete="new-password"
+          placeholder="Password"
+          error={errors.password?.message}
+          {...register("password", {
+            required: "Enter a password",
+            minLength: { value: 6, message: "Use at least 6 characters" },
+            pattern: {
+              value: /(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9])(?=.*[a-z])/,
+              message:
+                "Use an uppercase and a lowercase letter, a number and one of ! @ # $ & *",
+            },
+          })}
+        />
+        <PasswordField
+          label="Confirm password"
+          autoComplete="new-password"
+          placeholder="Password"
+          error={errors.confirmPassword?.message}
+          {...register("confirmPassword", {
+            required: "Enter the password again",
+            validate: (value) =>
+              value === getValues("password") || "The passwords don't match",
+          })}
+        />
+        <p className="text-white">
+          Already have an account?{" "}
+          <Link to="/login" state={location.state} className="link-brand">
+            Login
+          </Link>
         </p>
-      </div>
-      <div className="w-full md:flex justify-between items-center gap-20">
-        <div className="w-full my-4">
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="grid grid-cols-1 gap-4 w-full"
-          >
-            <div className="form-control">
-              <input
-                type="text"
-                name="name"
-                {...register("name")}
-                required
-                placeholder="Enter Your Name"
-                className="p-4 bg-black border border-[#FFED00] focus:outline-none text-white rounded-lg md:rounded-[48px]"
-              />
-              {errors.name && (
-                <span className="text-white">Name field is required</span>
-              )}
-            </div>
-            <div className="form-control">
-              <input
-                type="file"
-                name="photo"
-                {...register("photo")}
-                required
-                placeholder="Enter Your Photo"
-                className="p-4 bg-black border border-[#FFED00] focus:outline-none text-white rounded-lg md:rounded-[48px]"
-              />
-              {errors.name && (
-                <span className="text-white">Name field is required</span>
-              )}
-            </div>
-            <div className="form-control">
-              <input
-                type="email"
-                name="email"
-                {...register("email")}
-                required
-                placeholder="Enter Your Email"
-                className="p-4 bg-black border border-[#FFED00] focus:outline-none text-white rounded-lg md:rounded-[48px]"
-              />
-              {errors.email && (
-                <span className="text-white">Email field is required</span>
-              )}
-            </div>
-            <div className="form-control">
-              <div className="flex p-4 items-center w-full bg-black border border-[#FFED00] rounded-lg md:rounded-[48px]">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  {...register("password", {
-                    required: true,
-                    minLength: 6,
-                    pattern: /(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9])(?=.*[a-z])/,
-                  })}
-                  placeholder="Password"
-                  className="w-full bg-black outline-none focus:outline-none text-white"
-                />
-                <div
-                  className="cursor-pointer"
-                  onClick={togglePasswordVisibility}
-                >
-                  {showPassword ? (
-                    <FaEyeSlash className="text-white" />
-                  ) : (
-                    <FaEye className="text-white" />
-                  )}
-                </div>
-              </div>
-              {errors.password && (
-                <span className="text-white">
-                  {errors.password.type === "required" &&
-                    "Password field is required"}
-                  {errors.password.type === "minLength" &&
-                    "Password must be at least 6 characters long"}
-                  {errors.password.type === "pattern" &&
-                    "Password must contain at least one uppercase, one lowercase letter, one number and one special character"}
-                </span>
-              )}
-            </div>
-            <div className="form-control">
-              <div className="flex p-4 items-center w-full bg-black border border-[#FFED00] rounded-lg md:rounded-[48px]">
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  name="confirmPassword"
-                  {...register("confirmPassword", {
-                    required: true,
-                    minLength: 6,
-                    pattern: /(?=.*[A-Z])(?=.*[!@#$&*])(?=.*[0-9])(?=.*[a-z])/,
-                  })}
-                  placeholder="Password"
-                  className="w-full bg-black outline-none focus:outline-none text-white"
-                />
-                <div
-                  className="cursor-pointer"
-                  onClick={toggleConfirmPasswordVisibility}
-                >
-                  {showConfirmPassword ? (
-                    <FaEyeSlash className="text-white" />
-                  ) : (
-                    <FaEye className="text-white" />
-                  )}
-                </div>
-              </div>
-              {errors.confirmPassword && (
-                <span className="text-white">
-                  {errors.password.type === "required" &&
-                    "Password field is required"}
-                  {errors.confirmPassword.type === "minLength" &&
-                    "confirmPassword must be at least 6 characters long"}
-                  {errors.confirmPassword.type === "pattern" &&
-                    "Password must contain at least one uppercase, one lowercase letter, one number and one special character"}
-                </span>
-              )}
-            </div>
-            <div>
-              <p className="text-white">
-                Already have an account?{" "}
-                <Link
-                  to="/login"
-                  className="text-white hover:text-[#FFED00] underline underline-offset-4"
-                >
-                  Login
-                </Link>
-              </p>
-            </div>
-            <div className="flex justify-center mt-4">
-              {loading ? (
-                <AiOutlineLoading3Quarters
-                  className="m-auto animate-spin text-[#FFED00] border-black hover:border-[#FFED00] cursor-pointer"
-                  size={24}
-                />
-              ) : (
-                <>
-                  <input
-                    type="submit"
-                    value="Register"
-                    className="w-full btn bg-[#FFED00] text-black border-black hover:bg-black hover:text-[#FFED00] hover:border-[#FFED00] 
-                 md:rounded-[48px] cursor-pointer"
-                  />
-                </>
-              )}
-            </div>
-          </form>
-
-          <div className="flex flex-row items-center my-8">
-            <div className="flex-1 h-1 bg-white" />
-            <div>
-              <p className="w-16 text-center text-white">Or</p>
-            </div>
-            <div className="flex-1 h-1 bg-white" />
-          </div>
-
-          <SocialLogin></SocialLogin>
-          <p className="text-[#847F7F] pt-2">
-            By signing in, you agree to the Terms & Conditions and Privacy
-            Policy
-          </p>
-        </div>
-        <div className="hidden md:block w-full my-4">
-          <img
-            src={contact}
-            className="w-[520px] h-[500px] rounded-lg md:rounded-[48px] object-cover object-center"
-            alt=""
-            loading=" lazy"
-          />
-        </div>
-      </div>
-    </div>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="btn-brand mt-2 w-full md:rounded-[48px]"
+        >
+          {isSubmitting ? "Creating account..." : "Register"}
+        </button>
+      </form>
+    </AuthLayout>
   );
 };
 

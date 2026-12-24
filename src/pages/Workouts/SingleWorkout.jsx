@@ -1,160 +1,193 @@
 import { useState } from "react";
 import { Link, useLoaderData } from "react-router-dom";
+import { FaChevronDown, FaChevronLeft } from "react-icons/fa6";
+import gallery1 from "../../assets/optimized/gallery1.webp";
+import gallery2 from "../../assets/optimized/gallery2.webp";
+import gallery3 from "../../assets/optimized/gallery3.webp";
+import gallery4 from "../../assets/optimized/gallery4.webp";
+import gallery5 from "../../assets/optimized/gallery5.webp";
+import gallery6 from "../../assets/optimized/gallery6.webp";
+import Avatar from "../../components/Shared/ui/Avatar";
+import Reveal from "../../components/Shared/ui/Reveal";
+import SmartImage from "../../components/Shared/ui/SmartImage";
 
+const subProgramPhotos = [gallery3, gallery6, gallery1, gallery2, gallery4, gallery5];
+
+const Faq = ({ faq, id }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <li className="border-b border-white/10">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+          className="flex w-full items-center justify-between gap-4 py-4 text-left font-semibold text-white transition-colors hover:text-brand"
+        >
+          {faq.question}
+          <FaChevronDown
+            aria-hidden="true"
+            className={`shrink-0 text-brand transition-transform duration-300 ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+      </h3>
+      <div
+        id={id}
+        className={`grid transition-[grid-template-rows,visibility] duration-300 ease-out ${
+          open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <p className="mb-4 border-l-2 border-brand pl-4 text-neutral-200">
+            {faq.answer}
+          </p>
+        </div>
+      </div>
+    </li>
+  );
+};
+
+const DetailList = ({ title, items }) => (
+  <div>
+    <h2 className="mb-2 text-lg font-semibold text-brand">{title}</h2>
+    <ul className="list-disc space-y-1 pl-5 text-white marker:text-brand">
+      {[items].flat().map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  </div>
+);
+
+// Shows a workout program, or one of its sub programs (same shape + parent).
 const SingleWorkout = () => {
   const workout = useLoaderData();
-  const [tabStates, setTabStates] = useState([]);
-  const handleToggle = (idx) => {
-    const newTabStates = new Array(tabStates.length).fill(false);
-    newTabStates[idx] = !tabStates[idx];
-    setTabStates(newTabStates);
-  };
-
-  if (!workout) {
-    return (
-      <div className="w-1/4 mx-auto my-24">
-        <img
-          src="https://media.tenor.com/2JOBy0LSoX8AAAAi/toto-gym.gif"
-          className="w-1/3 h-1/3 mx-auto "
-          alt=""
-        />
-      </div>
-    );
-  }
+  const {
+    parent,
+    benefits = [],
+    equipments = [],
+    faqs = [],
+    instructors = [],
+    subPrograms = [],
+  } = workout;
 
   return (
-    <div>
-      <div className="my-32">
-        <div className="w-full mx-8 md:mx-0 md:flex justify-center gap-16">
-          <figure className="md:w-1/3">
-            <img
-              className="w-80 h-80 md:w-[452px] md:h-[544px] object-cover rounded-2xl"
-              src={workout.image}
-              alt="Album"
-              loading="lazy"
-            />
-          </figure>
-          <div className="md:w-2/4">
-            <h2 className="text-[#FFED00] text-5xl font-bold mt-5 md:mt-0">
-              {workout.name}
-            </h2>
-            <p className="text-white my-5 mr-16 md:mr-0">{workout.description}</p>
-            <div className="flex justify-between mr-24 md:mr-0">
-              <ul>
-                <p className="text-[#FFED00] text-2xl md:text-base mb-2">Benefits: </p>
-                {workout.benefits.map((benefit, index) => (
-                  <li key={index} className="text-white">
-                    {benefit}
-                  </li>
-                ))}
-              </ul>
+    <div className="page-section">
+      <Link
+        to={parent ? `/workout/${parent._id}` : "/workouts"}
+        className="link-brand mb-8 inline-flex items-center gap-2 text-neutral-200 no-underline"
+      >
+        <FaChevronLeft aria-hidden="true" className="text-sm" />
+        {parent ? parent.name : "All programs"}
+      </Link>
 
-              <ul>
-                <p className="text-[#FFED00] text-2xl md:text-base mb-2">Equipments: </p>
-                {workout.equipments.map((equipment, index) => (
-                  <li key={index} className="text-white">
-                    {equipment}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <p className="text-[#FFED00] my-5">
-              Duration: <span className="text-white">{workout.duration}</span>
-            </p>
-            <p className="text-[#FFED00] my-5 mr-20 md:mr-0">
-              Safety Guide Lines:{" "}
-              <span className="text-white">{workout.safetyGuidelines}</span>
-            </p>
+      <div className="grid items-start gap-8 md:grid-cols-[2fr_3fr] md:gap-12 lg:gap-16">
+        <SmartImage
+          className="h-80 w-full rounded-2xl object-cover object-top sm:h-96 md:h-[544px]"
+          src={parent ? parent.image : workout.image}
+        />
+        <div>
+          <h1 className="text-4xl font-bold text-brand lg:text-5xl">
+            {workout.name}
+          </h1>
+          <p className="my-5 text-white">{workout.description}</p>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <DetailList title="Benefits:" items={benefits} />
+            <DetailList title="Equipments:" items={equipments} />
           </div>
+          <p className="my-5 text-brand">
+            Duration: <span className="text-white">{workout.duration}</span>
+          </p>
+          <p className="my-5 text-brand">
+            Safety Guidelines:{" "}
+            <span className="text-white">
+              {[workout.safetyGuidelines].flat().join(" ")}
+            </span>
+          </p>
+          <Link
+            to={`/dashboard/activity?program=${encodeURIComponent(
+              parent ? parent.name : workout.name
+            )}`}
+            className="btn-brand"
+          >
+            Log a workout
+          </Link>
         </div>
-        <div className="m-8 md:m-16">
-          <div>
-          <div className="w-full md:flex justify-center gap-16">
-              <div className="md:w-3/5">
-                <h2 className="text-xl font-semibold text-[#FFED00] mb-2 md:ms-4">
-                  FAQ.
-                </h2>
-                <ul className="flex flex-col">
-                  {workout.faqs.map((faq, index) => (
-                    <li key={index} className="my-2">
-                      <h2
-                        onClick={() => handleToggle(index)}
-                        className="flex flex-row justify-between items-center font-semibold px-4 py-3 cursor-pointer"
-                      >
-                        <span className="text-white">{faq.question}</span>
-                        <svg
-                          className={`fill-current text-[#FFED00] h-6 w-6 transform transition-transform duration-500 ${
-                            tabStates[index] ? "rotate-180" : ""
-                          }`}
-                          viewBox="0 0 20 20"
-                        >
-                          <path d="M13.962,8.885l-3.736,3.739c-0.086,0.086-0.201,0.13-0.314,0.13S9.686,12.71,9.6,12.624l-3.562-3.56C5.863,8.892,5.863,8.611,6.036,8.438c0.175-0.173,0.454-0.173,0.626,0l3.25,3.247l3.426-3.424c0.173-0.172,0.451-0.172,0.624,0C14.137,8.434,14.137,8.712,13.962,8.885 M18.406,10c0,4.644-3.763,8.406-8.406,8.406S1.594,14.644,1.594,10S5.356,1.594,10,1.594S18.406,5.356,18.406,10 M17.521,10c0-4.148-3.373-7.521-7.521-7.521c-4.148,0-7.521,3.374-7.521,7.521c0,4.147,3.374,7.521,7.521,7.521C14.148,17.521,17.521,14.147,17.521,10"></path>
-                        </svg>
-                      </h2>
-                      <div
-                        className="border-l-2 border-[#FFED00] overflow-hidden max-h-0 transform transition-transform duration-500"
-                        style={
-                          tabStates[index]
-                            ? { maxHeight: "100%" }
-                            : { maxHeight: "0" }
-                        }
-                      >
-                        <p className="p-3 text-gray-100">{faq.answer}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="md:w-2/5">
-                <div>
-                  <p className="text-xl font-semibold text-[#FFED00] mb-2 md:ms-4">Instructors:</p>
-                  <div className="flex justify-between">
-                    {workout.instructors.map((instructor, index) => (
-                      <div key={index} className="text-white">
-                        <img
-                          src="https://cdn-icons-png.flaticon.com/256/8663/8663656.png"
-                          alt=""
-                        />
-                        <p className="text-center md:text-left">{instructor.name}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="m-16">
-          <h1 className="text-[#FFED00] text-4xl font-bold">Sub Program</h1>
-          <div className="md:grid md:grid-cols-2 lg:grid-cols-4 gap-3 mt-8">
-            {workout.subPrograms.map((subProgram, index) => (
-              <div key={index} className="text-[#FFED00]">
-                <div className="px-2 pt-2 rounded-xl shadow-lg transform hover:scale-105 transition duration-500">
-                <div>
+      </div>
+
+      <div className="mt-16 grid gap-12 lg:grid-cols-[3fr_2fr] lg:gap-16">
+        {faqs.length > 0 && (
+          <section>
+            <h2 className="section-label mb-2">FAQ</h2>
+            <ul>
+              {faqs.map((faq, index) => (
+                <Faq key={faq.question} faq={faq} id={`faq-${index}`} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {instructors.length > 0 && (
+          <section>
+            <h2 className="section-label mb-5">Instructors</h2>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {instructors.map((instructor) => (
+                <li
+                  key={instructor.name}
+                  className="panel flex items-center gap-4 text-lg text-white"
+                >
+                  <Avatar name={instructor.name} className="h-14 w-14" />
+                  {instructor.name}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      {subPrograms.length > 0 && (
+        <section className="mt-16 lg:mt-20">
+          <h2 className="mb-8 text-3xl font-bold text-brand sm:text-4xl">
+            Sub Program
+          </h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {subPrograms.map((subProgram, index) => (
+              <Reveal
+                key={subProgram.name}
+                delay={(index % 3) * 80}
+                className="h-full"
+              >
+                <article className="hover-lift group flex h-full flex-col rounded-xl border border-white/10 bg-neutral-900/70 p-3">
+                  <div className="overflow-hidden rounded-lg">
                     <img
-                      className="w-full md:h-[190px] rounded-xl object-cover object-center"
-                      src="https://www.publicdomainpictures.net/pictures/540000/velka/man-in-a-gym-1695816018r3g.jpg"
-                      alt="Colors"
+                      className="h-[190px] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      src={subProgramPhotos[index % subProgramPhotos.length]}
+                      alt=""
                       loading="lazy"
                     />
                   </div>
-                  <h1 className="mt-4 text-white text-2xl font-bold cursor-pointer">
-                    {subProgram.name}
-                  </h1>
-                  <div className="my-4 text-white">
-                    {subProgram.description.slice(0, 80)}
-                    ...
-
-                    <Link to={`/workout/subProgram/${subProgram._id}`} className="w-full mt-4 btn bg-[#FFED00] text-black border-black hover:bg-black hover:text-[#FFED00] hover:border-[#FFED00]">
+                  <div className="flex flex-1 flex-col px-1 pt-4">
+                    <h3 className="text-xl font-bold text-white">
+                      {subProgram.name}
+                    </h3>
+                    <p className="mb-5 mt-3 line-clamp-3 text-neutral-200">
+                      {subProgram.description}
+                    </p>
+                    <Link
+                      to={`/workout/${workout._id}/program/${index}`}
+                      aria-label={`View details of ${subProgram.name}`}
+                      className="btn-brand mt-auto w-full"
+                    >
                       View Details
                     </Link>
                   </div>
-                </div>
-              </div>
+                </article>
+              </Reveal>
             ))}
           </div>
-        </div>
-      </div>
+        </section>
+      )}
     </div>
   );
 };

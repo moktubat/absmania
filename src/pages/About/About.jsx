@@ -1,67 +1,73 @@
+import { Link } from "react-router-dom";
 import { MdOutlineSpeakerNotesOff } from "react-icons/md";
-import style from "./About.css";
 import { AiOutlineFieldTime } from "react-icons/ai";
 import { CgGym } from "react-icons/cg";
 import { FaMobileAlt } from "react-icons/fa";
+import aboutBg from "../../assets/optimized/aboutBg.webp";
+import PageHero from "../../components/Shared/ui/PageHero";
+import Reveal from "../../components/Shared/ui/Reveal";
+
+const features = [
+  {
+    icon: MdOutlineSpeakerNotesOff,
+    title: "No long-term contract",
+    text: "Our popular month to month plan is offered as pay as you work-out with no long-term contract",
+  },
+  {
+    icon: AiOutlineFieldTime,
+    title: "Exercise round the clock",
+    text: "Take advantage of the gym's benefits 24 hours a day, 7 days a week in each plan available",
+  },
+  {
+    icon: CgGym,
+    title: "Best equipment",
+    text: "Practice on the best equipment from global brands that addresses a wide range of people",
+  },
+  {
+    icon: FaMobileAlt,
+    title: "Dedicated gym app",
+    text: "App users can book space at your gym's classes, with personal trainers",
+  },
+];
+
 const About = () => {
   return (
-    <div className="aboutBg">
-      <div className="mx-16 pt-16 pb-16">
-        <div>
-          <h1 className="text-white text-7xl font-light pb-4">
-            get more out of your
-          </h1>
-          <p className="text-white text-7xl font-bold">Fitness Journey</p>
-          <p className="text-white text-lg py-8">
-            Join the community to track your progress
-          </p>
-          <p className="mb-8 text-white text-lg max-w-3xl">
-            When we created Gym Base, we knew we wanted to be more than just a
-            simple gym. Having worked in traditional gyms in the past, we knew
-            we needed to create a concept that would provide our members with
-            the most effective tools for success. This meant we needed to offer
-            a wide range of classes both for children and adults.
-          </p>
-          <button className="btn bg-[#FFED00] text-black border-black hover:bg-black hover:text-[#FFED00] hover:border-[#FFED00]">
+    <PageHero
+      image={aboutBg}
+      overlay="linear-gradient(90deg, rgba(0,0,0,0.8), rgba(0,0,0,0.35))"
+      light="get more out of your"
+      bold="Fitness Journey"
+      action={
+        <>
+          <Link to="/#pricing" className="btn-brand">
             Get Started
-          </button>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
-          <div className="bg-white shadow-lg p-4 rounded-lg hover:scale-105 duration-300">
-            <MdOutlineSpeakerNotesOff className="text-5xl text-black"></MdOutlineSpeakerNotesOff>
-            <p className="pt-3 text-lg text-black">No long-term contract</p>
-            <p className="pt-3 text-lg text-black">
-              Our popular month to month plan is offered as pay as you work-out
-              with no longterm contract
-            </p>
+          </Link>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+            {features.map(({ icon: Icon, title, text }, i) => (
+              <Reveal key={title} delay={i * 80} className="h-full">
+                <div className="hover-lift group h-full rounded-xl bg-white p-6 text-black shadow-lg hover:bg-brand">
+                  <Icon
+                    className="text-5xl transition-transform duration-300 group-hover:scale-110"
+                    aria-hidden="true"
+                  />
+                  <h2 className="pt-4 text-xl font-semibold">{title}</h2>
+                  <p className="pt-2 text-neutral-800">{text}</p>
+                </div>
+              </Reveal>
+            ))}
           </div>
-          <div className="bg-white shadow-lg p-4 rounded-lg hover:scale-105 duration-300">
-            <AiOutlineFieldTime className="text-5xl text-black"></AiOutlineFieldTime>
-            <p className="pt-3 text-lg text-black">Excercise round the clock</p>
-            <p className="pt-3 text-lg text-black">
-              Take advantage from gym&apos;s benefits 24 hours a day, 7 days a week
-              in each plans available
-            </p>
-          </div>
-          <div className="bg-white shadow-lg p-4 rounded-lg hover:scale-105 duration-300">
-            <CgGym className="text-5xl text-black"></CgGym>
-            <p className="pt-3 text-lg text-black">Best equipment</p>
-            <p className="pt-3 text-lg text-black">
-              Practice on the best equipment global brands that addresses a wide
-              range of people
-            </p>
-          </div>
-          <div className="bg-white shadow-lg p-4 rounded-lg hover:scale-105 duration-300">
-            <FaMobileAlt className="text-5xl text-black"></FaMobileAlt>
-            <p className="pt-3 text-lg text-black">Dedicated gym app</p>
-            <p className="pt-3 text-lg text-black">
-              App users can book space at your gym&apos;s classes, with personal
-              trainers
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <p>Join the community to track your progress</p>
+      <p>
+        When we created Gym Base, we knew we wanted to be more than just a
+        simple gym. Having worked in traditional gyms in the past, we knew we
+        needed to create a concept that would provide our members with the most
+        effective tools for success. This meant we needed to offer a wide range
+        of classes both for children and adults.
+      </p>
+    </PageHero>
   );
 };
 

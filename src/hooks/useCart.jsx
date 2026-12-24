@@ -1,24 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 import { AuthContext } from "../provider/AuthProvider";
+import { getCart } from "../api/fetch";
 
 const useCart = () => {
   const { user } = useContext(AuthContext);
+  const email = user?.email;
 
-  const { isLoading, refetch, data: cart = [] } = useQuery({
-    queryKey: ["carts", user?.email],
-    queryFn: async () => {
-      const response = await fetch(
-        `https://absmania-server.up.railway.app/carts?email=${user?.email}`
-      );
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      return response.json();
-    },
+  const { isLoading, isError, refetch, data: cart = [] } = useQuery({
+    queryKey: ["carts", email],
+    queryFn: getCart,
+    enabled: Boolean(email),
   });
 
-  return [cart, isLoading, refetch];
+  return [cart, isLoading, refetch, isError];
 };
 
 export default useCart;

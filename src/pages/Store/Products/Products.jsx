@@ -1,55 +1,42 @@
-import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import CategoryList from "./CategoryList/CategoryList";
 import ProductList from "./ProductList/ProductList";
-import { getAllShopProducts } from "../../../api/fetch";
+import useCollection from "../../../hooks/useCollection";
+import Loader from "../../../components/Shared/ui/Loader";
+import { LoadError } from "../../../components/Shared/ui/StatusMessage";
 
 const Products = () => {
-  const [products, setProducts] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState("hot");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getAllShopProducts()
-      .then((data) => {
-        setProducts(data);
-      })
-      .catch((error) => {
-        console.error("Error fetching products:", error);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+  const { data: products, isPending, isError, refetch } = useCollection("products");
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const categories = [...new Set(products.map((product) => product.category))];
-  const filteredProducts = selectedCategory
-    ? products.filter((product) => product.category === selectedCategory)
-    : products;
+  const requested = searchParams.get("category");
+  const selectedCategory = categories.includes(requested) ? requested : "hot";
+  const filteredProducts = products.filter(
+    (product) => product.category === selectedCategory
+  );
 
-  const handleCategoryClick = (category) => {
-    setSelectedCategory(category);
-  };
-
-  if (loading) {
-    return (
-      <div className="w-1/4 mx-auto my-24">
-        <img
-          src="https://media.tenor.com/2JOBy0LSoX8AAAAi/toto-gym.gif"
-          className="w-1/3 h-1/3 mx-auto "
-          alt=""
-        />
-      </div>
-    );
-  }
   return (
-    <div className="m-16">
-      <div className="md:flex">
-        <CategoryList
-          categories={categories}
-          onCategoryClick={handleCategoryClick}
-          selectedCategory={selectedCategory}
-        />
-        <ProductList products={filteredProducts} />
-      </div>
-    </div>
+    <section id="products" className="page-section">
+      {isPending && <Loader />}
+      {isError && <LoadError what="the products" onRetry={refetch} />}
+      {products.length > 0 && (
+        <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
+          <CategoryList
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onCategoryClick={(category) =>
+              setSearchParams({ category }, { preventScrollReset: true })
+            }
+          />
+          <ProductList
+            key={selectedCategory}
+            category={selectedCategory}
+            products={filteredProducts}
+          />
+        </div>
+      )}
+    </section>
   );
 };
 

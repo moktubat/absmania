@@ -1,191 +1,110 @@
-import { useForm } from "react-hook-form";
-import { FaArrowUp } from "react-icons/fa";
-// import Swal from "sweetalert2";
+import { Link } from "react-router-dom";
+import { FaArrowUp, FaFacebookF, FaTwitter, FaYoutube } from "react-icons/fa";
+import NewsletterForm from "../ui/NewsletterForm";
+import SmartImage from "../ui/SmartImage";
+
+const linkClass =
+  "inline-block py-1.5 text-base transition-colors duration-200 hover:text-brand";
+
 const Footer = () => {
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-  const { register, handleSubmit, reset } = useForm();
-  const onSubmit = (data) => {
-    console.log(data);
-    reset();
-    // fetch(`${import.meta.env.VITE_API_URL}/newsletter`, {
-    //   method: "POST",
-    //   headers: {
-    //     "content-type": "application/json",
-    //   },
-    //   body: JSON.stringify(data),
-    // })
-    //   .then((res) => res.json())
-    //   .then((data) => {
-    //     if (data.insertedId) {
-    //       Swal.fire({
-    //         position: "center",
-    //         icon: "success",
-    //         title: "Your newsletter subscription has been saved.",
-    //         showConfirmButton: false,
-    //         timer: 1500,
-    //       });
-    //       reset();
-    //     }
-    //   });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   };
 
   return (
-    <div className="bg-black p-16">
-      <div>
-        <div className="flex flex-col items-center gap-5">
-          <div className="flex flex-col items-center gap-3">
-            <h1 className="text-2xl text-white font-bold leading-0 m-0">
-              Subscribe Newsletter
-            </h1>
-            <p className="text-base text-white italic leading-0 m-0">
+    <footer className="border-t border-white/10 bg-black text-white">
+      <div className="page-container py-12 md:py-16">
+        <div className="flex flex-col items-center gap-5 text-center">
+          <div>
+            <h2 className="text-2xl font-bold">Subscribe Newsletter</h2>
+            <p className="mt-2 italic text-neutral-200">
               Subscribe your email to get latest updates.
             </p>
           </div>
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex items-center justify-center w-1/2 md:w-full"
-          >
-            <div className="flex justify-center items-center md:w-full">
-              <div className="form-control">
-                <input
-                  type="email"
-                  name="email"
-                  {...register("email")}
-                  placeholder="Your Email..."
-                  className="bg-black pl-5 py-2 border-4 border-[#FFED00] outline-none rounded-s-full w-40 md:w-[25rem] lg:w-[50rem] "
-                />
-              </div>
-              <input
-                type="submit"
-                value="Subscribe"
-                className="bg-[#FFED00] text-black font-semibold uppercase px-5 py-3 rounded-e-full cursor-pointer"
+          <NewsletterForm />
+        </div>
+
+        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1.4fr_1fr]">
+          <div>
+            <div className="mb-4 flex items-center gap-3">
+              <SmartImage
+                className="h-[50px] w-[50px] !bg-transparent object-contain"
+                src="https://media.tenor.com/2JOBy0LSoX8AAAAi/toto-gym.gif"
               />
+              <p className="text-2xl font-bold text-brand">absMania</p>
             </div>
-          </form>
+            <p className="max-w-sm text-neutral-200">
+              At AbsMania, we&apos;re dedicated to helping you achieve your
+              fitness goals and maintaining a healthy lifestyle. Our experienced
+              trainers and state-of-the-art equipment are here to support you.
+              <br />
+              <br />
+              Stay strong, stay motivated, and let&apos;s embark on this fitness
+              journey together at AbsMania.
+            </p>
+          </div>
+          <nav aria-label="Footer">
+            <h3 className="mb-3 text-xl font-bold">Menu</h3>
+            <ul>
+              <li><Link to="/" className={linkClass}>Home</Link></li>
+              <li><Link to="/workouts" className={linkClass}>FAQ</Link></li>
+              <li><Link to="/#testimonials" className={linkClass}>Testimonials</Link></li>
+              <li><Link to="/#trainers" className={linkClass}>Our Team</Link></li>
+            </ul>
+          </nav>
+          <div>
+            <h3 className="mb-3 text-xl font-bold">Address</h3>
+            <address className="not-italic">
+              <p className="mb-1.5">
+                P.O. Box 152 Lakewood, <br /> NJ 08701 New York
+              </p>
+              <a href="mailto:absmania@support.com" className={linkClass}>
+                absmania@support.com
+              </a>
+              <br />
+              <a href="tel:+0112345678900" className={linkClass}>
+                +01 123 456 789 00
+              </a>
+              <br />
+              <Link to="/contact" className={linkClass}>Get in touch</Link>
+            </address>
+          </div>
+          <div>
+            <h3 className="mb-3 text-xl font-bold">Legal</h3>
+            <ul className="text-neutral-300">
+              <li className="py-1.5">Terms of use</li>
+              <li className="py-1.5">Privacy policy</li>
+              <li className="py-1.5">Cookie policy</li>
+            </ul>
+          </div>
         </div>
-      </div>
-      <footer className="footer text-white mt-6">
-        <div>
-          <div className="flex items-center gap-3 mb-4">
-            <img
-              className="w-[50px] h-[50px]"
-              src="https://media.tenor.com/2JOBy0LSoX8AAAAi/toto-gym.gif"
-              alt=""
+
+        <div className="mt-12 flex items-center justify-between gap-4 border-t border-white/10 pt-8">
+          <div>
+            <div className="mb-3 flex gap-4 text-2xl text-brand" aria-hidden="true">
+              <FaTwitter />
+              <FaYoutube />
+              <FaFacebookF />
+            </div>
+            <p className="text-sm text-neutral-300">
+              Copyright © 2023 - All right reserved by absMania Ltd
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Back to top"
+            onClick={scrollToTop}
+            className="btn-brand group shrink-0 text-xl"
+          >
+            <FaArrowUp
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:-translate-y-1"
             />
-            <p className="text-2xl font-black text-[#FFED00]">absMania</p>
-          </div>
-          <p className="font-normal text-base max-w-xs">
-            At AbsMania, we&apos;re dedicated to helping you achieve your
-            fitness goals and maintaining a healthy lifestyle.Our experienced
-            trainers and state-of-the-art equipment are here to support you.
-            <br />
-            <br />
-            Stay strong, stay motivated, and let&apos;s embark on this fitness
-            journey together at AbsMania.
-          </p>
-        </div>
-        <div>
-          <span className="text-2xl font-black mb-4">Menu</span>
-          <a className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3">
-            Home
-          </a>
-          <a className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3">
-            FAQ
-          </a>
-          <a className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3">
-            Testimonials
-          </a>
-          <a className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3">
-            Our Team
-          </a>
-        </div>
-        <div>
-          <span className="text-2xl font-black mb-4">Address</span>
-          <address>
-            P.O. Box 152 Lakewood, <br /> NJ 08701 New York
-          </address>
-          <a
-            href="mailto:absmaina@support.com"
-            className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3"
-          >
-            absmaina@support.com
-          </a>
-          <a
-            href="tel:++01 123 456 789 00"
-            className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3"
-          >
-            +01 123 456 789 00
-          </a>
-          <a className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3">
-            Get in touch
-          </a>
-        </div>
-        <div>
-          <span className="text-2xl font-black mb-4">Legal</span>
-          <a className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3">
-            Terms of use
-          </a>
-          <a className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3">
-            Privacy policy
-          </a>
-          <a className="font-normal text-base link link-hover hover:text-[#FFED00] mb-3">
-            Cookie policy
-          </a>
-        </div>
-      </footer>
-      <div className="text-right mr-16">
-        <button className="btn text-black bg-[#FFED00] hover:text-black hover:bg-[#FFED00] border-none" onClick={scrollToTop}>
-          <span className="text-3xl transition-all ease-in-out duration-200">
-            <FaArrowUp />
-          </span>
-        </button>
-      </div>
-      <div className="footer footer-center text-white">
-        <div>
-          <div className="grid grid-flow-col gap-4">
-            <a>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                className="fill-current text-[#FFED00] hover:cursor-pointer"
-              >
-                <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path>
-              </svg>
-            </a>
-            <a>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                className="fill-current text-[#FFED00] hover:cursor-pointer"
-              >
-                <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"></path>
-              </svg>
-            </a>
-            <a>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                className="fill-current text-[#FFED00] hover:cursor-pointer"
-              >
-                <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"></path>
-              </svg>
-            </a>
-          </div>
-          <p>Copyright © 2023 - All right reserved by absMania Ltd</p>
+          </button>
         </div>
       </div>
-    </div>
+    </footer>
   );
 };
 

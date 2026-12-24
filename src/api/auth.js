@@ -1,12 +1,10 @@
-// save user into database
-export const saveUser = async (userInfo) => {
-    const response = await fetch(`${import.meta.env.VITE_SERVER_URL}/users`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-      },
-      body: JSON.stringify(userInfo),
-    });
-    const data = response.json();
-    return data;
-  };
+import { request } from "./client";
+
+// Save the logged-in member (answers insertedId: null if they already exist).
+// The server takes the email from the login token.
+export const saveUser = ({ name, image }) =>
+  request("/users", {
+    method: "POST",
+    auth: true,
+    body: { name: name || "", image: image || "" },
+  });

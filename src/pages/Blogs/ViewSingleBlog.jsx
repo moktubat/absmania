@@ -1,10 +1,11 @@
 import moment from "moment";
-import { useLoaderData } from "react-router-dom";
+import { Link, useLoaderData } from "react-router-dom";
+import { FaChevronLeft } from "react-icons/fa6";
+import Avatar from "../../components/Shared/ui/Avatar";
+import SmartImage from "../../components/Shared/ui/SmartImage";
 
 const ViewSingleBlog = () => {
-  const blog = useLoaderData();
   const {
-    _id,
     imageUrl,
     category,
     blogTime,
@@ -12,52 +13,49 @@ const ViewSingleBlog = () => {
     authorImg,
     blogTitle,
     description,
-  } = blog;
-  if (!blog) {
-    return <div>Loading...</div>;
-  }
+  } = useLoaderData();
+
   return (
-    <div>
-      <div className="m-16">
-        <div className="mb-4 md:mb-0 w-full h-96 max-w-screen-md mx-auto relative">
-          <div className="relative overflow-hidden">
-            <img
-              src={imageUrl}
-              className="left-0 top-0 w-full md:w-[760px] h-full md:h-[420px] z-0 object-cover rounded"
+    <article className="page-section !max-w-screen-md">
+      <Link
+        to="/blogs"
+        className="link-brand mb-6 inline-flex items-center gap-2 text-neutral-200 no-underline"
+      >
+        <FaChevronLeft aria-hidden="true" className="text-sm" />
+        All blogs
+      </Link>
+      <header className="relative flex min-h-[22rem] items-end overflow-hidden rounded-2xl md:min-h-[27rem]">
+        <SmartImage
+          src={imageUrl}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+        <div className="relative p-5 sm:p-8">
+          <p className="mb-3 inline-block rounded bg-brand px-4 py-1 font-bold text-black">
+            {category}
+          </p>
+          <h1 className="text-3xl font-semibold leading-tight text-white sm:text-4xl">
+            {blogTitle}
+          </h1>
+          <div className="mt-4 flex items-center gap-3">
+            <Avatar
+              src={authorImg}
+              name={authorName}
+              className="h-10 w-10 border border-brand"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-gray-900 group-hover:from-black/70 group-hover:via-black/60 group-hover:to-black/70"></div>
-          </div>
-          <div className="px-4 absolute bottom-0 left-0 z-20">
-            <a
-              href={_id}
-              className="px-4 py-1 bg-[#FFED00] text-black font-bold inline-flex items-center justify-center mb-2 rounded"
-            >
-              {category}
-            </a>
-            <h2 className="text-4xl font-semibold text-gray-100 leading-tight">
-              {blogTitle}
-            </h2>
-            <div className="flex mt-3">
-              <img
-                src={authorImg}
-                className="h-10 w-10 rounded-full mr-2 object-cover border border-[#FFED00]"
-              />
-              <div>
-                <p className="font-bold text-[#FFED00] text-sm">{authorName}</p>
-                <p className="font-bold text-[#FFED00] text-xs">
-                  {" "}
-                  {moment(blogTime).format("Do MMM, YYYY- hh:m a")}{" "}
-                </p>
-              </div>
+            <div className="font-bold text-brand">
+              <p className="text-sm">{authorName}</p>
+              <p className="text-xs">
+                {moment(blogTime).format("Do MMM, YYYY - hh:mm a")}
+              </p>
             </div>
           </div>
         </div>
-
-        <div className="px-4 lg:px-0 mt-20 text-gray-200 max-w-screen-md mx-auto text-lg leading-relaxed">
-          <p className="pb-6">{description}</p>
-        </div>
-      </div>
-    </div>
+      </header>
+      <p className="mt-10 whitespace-pre-line text-lg leading-relaxed text-neutral-200">
+        {description.replace(/\n{3,}/g, "\n\n")}
+      </p>
+    </article>
   );
 };
 

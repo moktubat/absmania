@@ -1,46 +1,261 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-black font-sans text-white antialiased;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-brand;
+  }
+}
+
+@layer components {
+  /* ---------- layout ---------- */
+  .page-container {
+    @apply mx-auto w-full max-w-screen-xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .page-section {
+    @apply page-container py-12 md:py-16 lg:py-20;
+  }
+
+  /* ---------- type ---------- */
+  .section-label {
+    @apply text-xl font-semibold text-brand sm:text-2xl;
+  }
+
+  .section-title {
+    @apply text-2xl font-bold text-white sm:text-3xl;
+  }
+
+  .hero-light {
+    @apply block text-4xl font-light leading-tight sm:text-6xl lg:text-7xl;
+  }
+
+  .hero-bold {
+    @apply block text-4xl font-bold leading-tight sm:text-6xl lg:text-7xl;
+  }
+
+  /* ---------- buttons ---------- */
+  .btn-brand,
+  .btn-ghost-brand {
+    @apply btn min-h-[2.75rem] border-brand transition duration-200 active:scale-[0.97];
+  }
+
+  .btn-brand {
+    @apply bg-brand text-black hover:border-brand hover:bg-black hover:text-brand;
+  }
+
+  .btn-ghost-brand {
+    @apply rounded-2xl bg-black capitalize text-white hover:border-brand hover:bg-brand hover:text-black;
+  }
+
+  .btn-brand:disabled,
+  .btn-ghost-brand:disabled {
+    @apply border-neutral-700 bg-neutral-800 text-neutral-400;
+  }
+
+  .link-brand {
+    @apply underline underline-offset-4 transition-colors duration-200 hover:text-brand;
+  }
+
+  /* ---------- forms ---------- */
+  .field {
+    @apply w-full rounded-lg border border-brand/60 bg-black px-5 py-3.5 text-base text-white transition duration-200 placeholder:text-neutral-400 hover:border-brand focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40 md:rounded-[28px];
+  }
+
+  .field[aria-invalid="true"] {
+    @apply border-red-400 ring-red-400/30;
+  }
+
+  .field-label {
+    @apply mb-1.5 block pl-1 text-sm font-medium text-neutral-200;
+  }
+
+  .field-error {
+    @apply mt-1.5 pl-1 text-sm text-red-300;
+  }
+
+  /* ---------- surfaces ---------- */
+  .panel {
+    @apply rounded-2xl border border-white/10 bg-neutral-900/70 p-5 sm:p-6;
+  }
+
+  .hover-lift {
+    @apply transition duration-300 ease-out;
+  }
+
+  /* ---------- navigation ---------- */
+  .nav-item {
+    @apply relative inline-flex items-center gap-1.5 whitespace-nowrap py-2 font-medium tracking-wide text-white transition-colors duration-200 hover:text-brand;
+  }
+
+  .nav-item::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-brand transition-transform duration-300 ease-out;
+  }
+
+  .nav-item:hover::after,
+  .nav-item.is-active::after {
+    @apply scale-x-100;
+  }
+
+  .nav-item.is-active {
+    @apply text-brand;
+  }
+
+  /* ---------- photo cards ---------- */
+  .media-card {
+    @apply relative block overflow-hidden rounded-xl bg-neutral-900;
+  }
+
+  .media-card img {
+    @apply transition-transform duration-500 ease-out;
+  }
+
+  .media-card-shade {
+    @apply absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent transition-colors duration-500;
+  }
+
+  /* Collapsed text that opens on hover or keyboard focus. */
+  .media-card-more {
+    @apply grid transition-[grid-template-rows,opacity] duration-300 ease-out;
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .media-card-more > * {
+    @apply overflow-hidden;
+  }
+
+  .media-card:focus-within .media-card-more,
+  .media-card:focus-visible .media-card-more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  /* ---------- contact cards with the cut corner ---------- */
+  .choose-inside,
+  .choose-outside {
+    clip-path: polygon(0 0, 100% 0, 100% 80%, 90% 100%, 0 100%);
+  }
+
+  .choose-inside {
+    @apply border border-brand bg-black;
+  }
+
+  .choose-outside {
+    @apply rounded-lg bg-brand p-px;
+  }
+
+  /* ---------- motion ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .page-enter {
+    animation: page-enter 0.35s ease-out;
+  }
+}
+
+/* Hover effects only where there is a real pointer: on touch screens they
+   stick after a tap, so the hidden text is simply always shown there. */
+@media (hover: hover) {
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px -12px rgb(255 237 0 / 0.25);
+  }
+
+  .media-card:hover img {
+    transform: scale(1.08);
+  }
+
+  .media-card:hover .media-card-shade {
+    background-color: rgb(0 0 0 / 0.45);
+  }
+
+  .media-card:hover .media-card-more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .media-card-more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+/* Fixed backgrounds are janky on phones and unsupported on iOS. */
+@media (hover: hover) and (min-width: 1024px) {
+  .bg-parallax {
+    background-attachment: fixed;
+  }
+}
+
+/* Opacity only: a leftover transform here would break position: sticky/fixed. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+.nav-progress {
+  transform-origin: left;
+  animation: nav-progress 4s cubic-bezier(0.1, 0.7, 0.1, 1) forwards;
+}
+
 body {
-  font-family: "Outfit", sans-serif;
+  --swiper-pagination-color: #ffed00;
+  --swiper-pagination-bullet-inactive-color: #fff;
+  --swiper-pagination-bullet-inactive-opacity: 0.4;
 }
 
-.active {
-  @apply font-medium tracking-wide text-[#FFED00] transition-colors duration-200 underline-offset-8 underline;
+.swal2-popup {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 1rem !important;
 }
 
-.default {
-  @apply font-medium tracking-wide text-white transition-colors duration-200 hover:text-yellow-400;
-}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-.choose-inside {
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 20%,
-    100% 80%,
-    90% 100%,
-    0 100%,
-    0% 80%,
-    0% 20%
-  );
-  border: 1px solid #FFED00;
-  background-color: black;
-}
-.choose-outside {
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 20%,
-    100% 80%,
-    90% 100%,
-    0 100%,
-    0% 80%,
-    0% 20%
-  );
-  background-color: #FFED00;
-  padding: 1px;
-  border-radius: 8px;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
